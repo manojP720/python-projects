@@ -10,5 +10,6 @@ void readSpare (struct Sparse s[]){
     printf("Enter the number of rows and columns: ");
     scanf("%d %d", &rows, &cols);
     
-
+    s[0].row = rows;
+    s[0].col = cols;
 }
