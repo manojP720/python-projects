@@ -1,0 +1,247 @@
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+struct Book
+{
+    int Book_ID;
+    char Title[100];
+    char Author[100];
+    float Price;
+    char Availability[20];
+};
+
+struct Book* create(int *n);
+void display(struct Book *books, int n);
+void search(struct Book *books, int n);
+void issueBook(struct Book *books, int n);
+void returnBook(struct Book *books, int n);
+
+int main()
+{
+    struct Book *books = NULL;
+    int n = 0;
+    int choice;
+
+    while (1)
+    {
+        printf("\n========== LIBRARY MANAGEMENT SYSTEM ==========\n");
+        printf("1. Add Book Records\n");
+        printf("2. Display All Book Records\n");
+        printf("3. Search Book by Book ID\n");
+        printf("4. Issue a Book\n");
+        printf("5. Return a Book\n");
+        printf("6. Exit\n");
+        printf("Enter your choice: ");
+        scanf("%d", &choice);
+
+        switch (choice)
+        {
+            case 1:
+                books = create(&n);
+                break;
+
+            case 2:
+                display(books, n);
+                break;
+
+            case 3:
+                search(books, n);
+                break;
+
+            case 4:
+                issueBook(books, n);
+                break;
+
+            case 5:
+                returnBook(books, n);
+                break;
+
+            case 6:
+                free(books);
+                printf("\nProgram terminated.\n");
+                exit(0);
+
+            default:
+                printf("\nInvalid choice! Please try again.\n");
+        }
+    }
+
+    return 0;
+}
+
+struct Book* create(int *n)
+{
+    struct Book *books;
+    int i;
+
+    printf("\nEnter number of books: ");
+    scanf("%d", n);
+
+    books = (struct Book*)malloc((*n) * sizeof(struct Book));
+
+    if (books == NULL)
+    {
+        printf("Memory allocation failed!\n");
+        exit(1);
+    }
+
+    for (i = 0; i < *n; i++)
+    {
+        printf("\nEnter details of Book %d\n", i + 1);
+
+        printf("Book ID: ");
+        scanf("%d", &books[i].Book_ID);
+
+        printf("Title: ");
+        scanf(" %[^\n]", books[i].Title);
+
+        printf("Author: ");
+        scanf(" %[^\n]", books[i].Author);
+
+        printf("Price: ");
+        scanf("%f", &books[i].Price);
+
+        printf("Availability (Available/Issued): ");
+        scanf("%s", books[i].Availability);
+    }
+
+    printf("\nBook records added successfully!\n");
+    return books;
+}
+
+void display(struct Book *books, int n)
+{
+    int i, found = 0;
+
+    if (books == NULL)
+    {
+        printf("\nNo book records available!\n");
+        return;
+    }
+
+    printf("\n================ AVAILABLE BOOKS ================\n");
+
+    for (i = 0; i < n; i++)
+    {
+        if (strcmp(books[i].Availability, "Available") == 0)
+        {
+            printf("\nBook ID     : %d", books[i].Book_ID);
+            printf("\nTitle       : %s", books[i].Title);
+            printf("\nAuthor      : %s", books[i].Author);
+            printf("\nPrice       : %.2f", books[i].Price);
+            printf("\nStatus      : %s\n", books[i].Availability);
+
+            found = 1;
+        }
+    }
+
+    if (found == 0)
+    {
+        printf("\nNo books are currently available.\n");
+    }
+}
+
+void search(struct Book *books, int n)
+{
+    int id, i, found = 0;
+
+    if (books == NULL)
+    {
+        printf("\nNo book records available!\n");
+        return;
+    }
+
+    printf("\nEnter Book ID to search: ");
+    scanf("%d", &id);
+
+    for (i = 0; i < n; i++)
+    {
+        if (books[i].Book_ID == id)
+        {
+            printf("\nBook Found!\n");
+            printf("Book ID     : %d\n", books[i].Book_ID);
+            printf("Title       : %s\n", books[i].Title);
+            printf("Author      : %s\n", books[i].Author);
+            printf("Price       : %.2f\n", books[i].Price);
+            printf("Status      : %s\n", books[i].Availability);
+
+            found = 1;
+            break;
+        }
+    }
+
+    if (found == 0)
+    {
+        printf("\nBook with ID %d not found!\n", id);
+    }
+}
+
+void issueBook(struct Book *books, int n)
+{
+    int id, i;
+
+    if (books == NULL)
+    {
+        printf("\nNo book records available!\n");
+        return;
+    }
+
+    printf("\nEnter Book ID to issue: ");
+    scanf("%d", &id);
+
+    for (i = 0; i < n; i++)
+    {
+        if (books[i].Book_ID == id)
+        {
+            if (strcmp(books[i].Availability, "Available") == 0)
+            {
+                strcpy(books[i].Availability, "Issued");
+                printf("\nBook issued successfully!\n");
+            }
+            else
+            {
+                printf("\nBook is already issued!\n");
+            }
+
+            return;
+        }
+    }
+
+    printf("\nBook with ID %d not found!\n", id);
+}
+
+void returnBook(struct Book *books, int n)
+{
+    int id, i;
+
+    if (books == NULL)
+    {
+        printf("\nNo book records available!\n");
+        return;
+    }
+
+    printf("\nEnter Book ID to return: ");
+    scanf("%d", &id);
+
+    for (i = 0; i < n; i++)
+    {
+        if (books[i].Book_ID == id)
+        {
+            if (strcmp(books[i].Availability, "Issued") == 0)
+            {
+                strcpy(books[i].Availability, "Available");
+                printf("\nBook returned successfully!\n");
+            }
+            else
+            {
+                printf("\nBook is already available!\n");
+            }
+
+            return;
+        }
+    }
+
+    printf("\nBook with ID %d not found!\n", id);
+}
